@@ -1,0 +1,112 @@
+<Window x:Class="Studio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Simon Studio" Width="1140" Height="800" MinWidth="930" MinHeight="610" WindowStartupLocation="CenterScreen"
+ Background="#12151D" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" PreviewKeyDown="OnKey">
+<Grid>
+<Grid.ColumnDefinitions><ColumnDefinition Width="205"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="#191D27" Padding="16,25,14,18"><DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal" Margin="7,0,0,32">
+<Border Width="37" Height="37" CornerRadius="12" Background="{StaticResource Mint}">
+<Path Stroke="#102C29" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,9 L 0,15 M 6,3 L 6,21 M 12,0 L 12,24 M 18,6 L 18,18 M 24,9 L 24,15"/></Border>
+<TextBlock Text="Simon Studio" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel>
+<TextBlock Text="СТУДИЯ" Margin="12,0,0,8" FontWeight="SemiBold" FontSize="11" Foreground="#959EB1"/>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="7,0,3,0">
+<TextBlock Text="На этом компьютере" FontWeight="SemiBold"/>
+<TextBlock Text="Qwen 2.5  ·  1.5B&#x0a;Речь  ·  Vosk RU" Style="{StaticResource Hint}"/>
+<TextBlock Text="0.1.0   /   Windows x64" FontSize="11" Foreground="#9DA5B6"/>
+</StackPanel>
+<ListBox x:Name="Nav" SelectionChanged="Navigate" FontSize="15">
+<ListBoxItem Content="Команды"/><ListBoxItem Content="Диалог"/><ListBoxItem Content="Характер"/><ListBoxItem Content="Микрофон и голос"/>
+</ListBox></DockPanel></Border>
+<Grid Grid.Column="1" Margin="27,23,27,17">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel Margin="0,0,0,20">
+<StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+<Button x:Name="MicButton" Click="Microphone" Content="Включить микрофон"/>
+<Button Click="StopClick" Content="■   Стоп" Foreground="#FFB4AD" Background="#412A32" Margin="0" ToolTip="Остановить ответ и закрыть диалог (Esc)"/>
+</StackPanel>
+<StackPanel><TextBlock x:Name="PageTitle" FontSize="27" FontWeight="SemiBold"/>
+<TextBlock x:Name="MicState" Text="Микрофон выключен" Foreground="{StaticResource Soft}" Margin="1,3,0,0"/></StackPanel>
+</DockPanel>
+<Grid Grid.Row="1" x:Name="Commands">
+<Grid.ColumnDefinitions><ColumnDefinition Width="0.77*"/><ColumnDefinition Width="1.55*"/></Grid.ColumnDefinitions>
+<Border Style="{StaticResource Card}" Padding="12,16" Margin="0,0,14,0"><DockPanel>
+<TextBlock DockPanel.Dock="Top" Text="Мои команды" FontSize="17" FontWeight="SemiBold" Margin="8,0,0,12"/>
+<Button DockPanel.Dock="Bottom" Click="NewRule" Margin="0,14,0,0" Content="＋   Новая команда"/>
+<ListBox x:Name="Library" SelectionChanged="SelectRule">
+<ListBox.ItemTemplate><DataTemplate><StackPanel>
+<TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold"/>
+<TextBlock Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="#BDC7CF" Margin="0,5,0,0"/>
+</StackPanel></DataTemplate></ListBox.ItemTemplate>
+</ListBox></DockPanel></Border>
+<Border Grid.Column="1" Style="{StaticResource Card}" Padding="21,18,16,15"><DockPanel>
+<WrapPanel DockPanel.Dock="Bottom" Margin="0,13,0,0">
+<Button Click="SaveRule" Content="Сохранить" Style="{StaticResource Primary}"/>
+<Button Click="TestRule" Content="Проверить" ToolTip="Выполнить действия сейчас"/>
+<Button Click="DeleteRule" Content="Удалить" Background="Transparent" Foreground="#FFB4AD"/>
+</WrapPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,0,6,0">
+<DockPanel><CheckBox x:Name="EnabledBox" Content="Активна" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+<TextBlock Text="Когда я говорю" FontSize="18" FontWeight="SemiBold"/></DockPanel>
+<TextBlock Text="До восьми вариантов через запятую. Слово «Саймон» уже учтено." Style="{StaticResource Hint}"/>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<TextBlock Text="Саймон," FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Mint}"/>
+<TextBox x:Name="Phrases" MaxLength="740" Grid.Column="1" AutomationProperties.Name="Фразы"/>
+</Grid>
+<Border Height="1" Background="#343A49" Margin="0,18"/>
+<TextBlock Text="Что сделать" FontWeight="SemiBold" FontSize="18"/>
+<TextBlock Text="Действия выполняются по порядку. Можно добавить до шести." Style="{StaticResource Hint}"/>
+<ListBox x:Name="StepsList" MinHeight="44" MaxHeight="152" Background="#131720"/>
+<WrapPanel Margin="0,7,0,12">
+<Button Click="MoveUp" Content="↑" ToolTip="Выше" Padding="12,5"/><Button Click="MoveDown" Content="↓" ToolTip="Ниже" Padding="12,5"/>
+<Button Click="RemoveStep" Content="Убрать действие" Padding="12,5"/></WrapPanel>
+<WrapPanel>
+<Button Click="AddSteam" Content="＋ Steam" Padding="12,8" Margin="0,0,7,6"/><Button Click="AddApp" Content="Программа" Padding="12,8" Margin="0,0,7,6"/>
+<Button Click="AddSite" Content="Сайт" Padding="12,8" Margin="0,0,7,6"/><Button Click="AddVolume" Content="Громкость" Padding="12,8" Margin="0,0,0,6"/>
+</WrapPanel>
+<Border x:Name="StepEditor" Visibility="Collapsed" CornerRadius="9" Padding="12" Background="#282F3F" Margin="0,6,0,0">
+<StackPanel><TextBlock x:Name="EditorTitle" Margin="0,0,0,8"/>
+<TextBox x:Name="Target" MaxLength="1400" AutomationProperties.Name="Значение действия"/>
+<StackPanel x:Name="GamePanel">
+<Button x:Name="FindButton" Content="Подобрать игру по описанию" Click="FindGame" Margin="0,8,0,8"/>
+<ComboBox x:Name="Games" DisplayMemberPath="Label" AutomationProperties.Name="Установленные игры"/>
+</StackPanel>
+<WrapPanel Margin="0,10,0,0"><Button Click="Append" Content="Добавить" Style="{StaticResource Primary}"/><Button Click="CloseEditor" Content="Закрыть"/></WrapPanel>
+</StackPanel></Border>
+<TextBlock Text="Ответ Саймона" Margin="0,14,0,8" FontSize="16" FontWeight="SemiBold"/>
+<TextBox x:Name="Reply" MaxLength="180" TextWrapping="Wrap" AutomationProperties.Name="Ответ Саймона"/>
+<TextBlock Text="«Проверить» запускает действия сразу. Сначала проверьте список." Style="{StaticResource Hint}"/>
+</StackPanel></ScrollViewer>
+</DockPanel></Border></Grid>
+<Border x:Name="Chat" Grid.Row="1" Style="{StaticResource Card}" Visibility="Collapsed"><DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+<Button DockPanel.Dock="Right" Content="Отправить" Style="{StaticResource Primary}" Click="Send" Margin="10,0,0,0"/>
+<TextBox x:Name="Message" MaxLength="500" KeyDown="ChatKey" AutomationProperties.Name="Сообщение"/>
+</DockPanel>
+<TextBlock DockPanel.Dock="Top" Text="История хранится в этом окне до закрытия. Кнопка «Стоп» очищает память диалога." Style="{StaticResource Hint}"/>
+<Button DockPanel.Dock="Top" Content="Очистить историю" HorizontalAlignment="Left" Click="ClearChat" Margin="0,0,0,14"/>
+<ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Messages"/></ScrollViewer>
+</DockPanel></Border>
+<Border x:Name="Personality" Grid.Row="1" Style="{StaticResource Card}" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel MaxWidth="600" HorizontalAlignment="Left">
+<TextBlock Text="Как общаться" FontSize="20" FontWeight="SemiBold"/>
+<TextBlock Text="Выберите тон и добавьте свои пожелания. Они применяются к ответам местной модели." Style="{StaticResource Hint}"/>
+<ComboBox x:Name="Character" Margin="0,6,0,24" AutomationProperties.Name="Характер"/>
+<TextBlock Text="Свои инструкции" FontSize="16" FontWeight="SemiBold"/>
+<TextBlock Text="Например, «Зови меня капитаном. Отвечай в двух фразах, иногда шути»." Style="{StaticResource Hint}"/>
+<TextBox x:Name="Instructions" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Height="152" MaxLength="600" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Инструкции"/>
+<Button Content="Сохранить характер" Style="{StaticResource Primary}" Click="SavePersonality" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+</StackPanel></ScrollViewer></Border>
+<Border x:Name="Audio" Grid.Row="1" Style="{StaticResource Card}" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel MaxWidth="630" HorizontalAlignment="Left">
+<TextBlock Text="Звук компьютера" FontWeight="SemiBold" FontSize="20"/>
+<TextBlock Text="Саймон слушает микрофон Windows по умолчанию только после вашего нажатия. Чтобы слышать его из Станции, подключите её по Bluetooth и выберите выходом звука. Кнопка на Станции не выключает микрофон ПК." Style="{StaticResource Hint}"/>
+<Button Click="OpenSound" Content="Настройки звука Windows" HorizontalAlignment="Left" Margin="0,0,0,26"/>
+<TextBlock Text="Голос Windows" FontSize="17" FontWeight="SemiBold"/>
+<TextBlock Style="{StaticResource Hint}" Text="Для русского произношения выберите установленный русский голос Windows. Если его нет, добавьте речевой пакет в параметрах языка."/>
+<ComboBox x:Name="Voices" AutomationProperties.Name="Голос"/>
+<WrapPanel Margin="0,14,0,20"><Button Click="SaveVoice" Content="Сохранить голос" Style="{StaticResource Primary}"/><Button Click="TestVoice" Content="Послушать"/></WrapPanel>
+<TextBlock Text="Проверка без интернета" FontSize="17" FontWeight="SemiBold"/>
+<TextBlock Style="{StaticResource Hint}" Text="Включите микрофон, скажите «Саймон, который час?». Во время ответа скажите «стоп», затем снова позовите Саймона. Для команды можно также произнести имя, дождаться сигнала и сказать «ютуб»."/>
+</StackPanel></ScrollViewer></Border>
+<TextBlock x:Name="Status" Grid.Row="2" Margin="0,14,0,0" Foreground="{StaticResource Mint}" Text="Готов к работе  ·  Модель и команды на этом компьютере"/>
+</Grid></Grid></Window>

@@ -1,0 +1,10 @@
+Simon Studio — Windows x64
+Local model: Qwen2.5-1.5B-Instruct-GGUF Q4_K_M, Qwen Team (Apache-2.0)
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
+Inference: llama.cpp b13733 from github.com/ggml-org/llama.cpp (MIT)
+Speech recognition: Vosk 0.3.45 and vosk-model-small-ru-0.22, Alpha Cephei (Apache-2.0)
+https://alphacephei.com/vosk/models and https://pypi.org/project/vosk/0.3.45/
+Windows runtimes: Microsoft .NET 9.0.20 and Windows Desktop Runtime.
+Visual C++ x64 Redistributable is the original Microsoft installer, with separate terms.
+MinGW runtime components from the Vosk Windows package are accompanied by the GCC Runtime Library Exception, GPLv3 and winpthreads notices. LLVM OpenMP license in engine/.
+All third-party names and trademarks belong to their respective owners.

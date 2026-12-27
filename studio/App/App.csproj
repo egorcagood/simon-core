@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
+<TargetFramework>net9.0-windows</TargetFramework><OutputType>WinExe</OutputType>
+<EnableWindowsTargeting>true</EnableWindowsTargeting><UseWPF>true</UseWPF>
+<AssemblyName>SimonStudio</AssemblyName><RootNamespace>Studio</RootNamespace>
+<ApplicationIcon>Simon.ico</ApplicationIcon>
+</PropertyGroup><ItemGroup><ProjectReference Include="../Core/Core.csproj"/></ItemGroup></Project>
