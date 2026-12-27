@@ -1,0 +1,20 @@
+# Offline default. Copy to ignored config/local.toml for private settings.
+llm = "mock"
+stt = "mock"
+tts = "mock"
+wake = "mock"
+base_url = "http://localhost:1234/v1"
+model = ""
+allow_remote = false
+region_supported = false
+timeout = 20
+max_requests = 20
+max_output_tokens = 128
+token_parameter = "max_completion_tokens"
+whisper_model = ""
+piper_model = ""
+wake_model = ""
+say_voice = ""
+
+# Project Steve; configurable spoken assistant name.
+assistant_name = "Саймон"
