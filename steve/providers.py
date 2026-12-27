@@ -64,14 +64,14 @@ def http_transport(req, timeout: int) -> bytes:
 
 class OpenAIChat:
     simulated = False
-    def __init__(self, settings: Settings, transport=http_transport, stream_transport=None):
+    def __init__(self, settings: Settings, transport=http_transport, stream_transport=None, *, api_key=None):
         self.settings=settings
         remote=not endpoint_is_local(settings.base_url)
         if remote and not (settings.allow_remote and settings.region_supported):
             raise ProviderError('remote_or_region_not_authorized')
         if not settings.model.strip():
             raise ProviderError('model_required')
-        self._key=os.environ.get('STEVE_LLM_API_KEY','')
+        self._key=os.environ.get('STEVE_LLM_API_KEY','') if api_key is None else api_key
         if remote and not self._key:
             raise ProviderError('api_key_required')
         self._transport=transport

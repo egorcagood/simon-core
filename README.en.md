@@ -11,7 +11,9 @@ I wanted a speaker I could actually chat with. It could take a shot at me, I cou
 
 That's where things got interesting.
 
-**This is Simon's core and a demo you can run on your computer.** If you came here from YouTube hoping to drop a file onto your Station and get the exact setup from the video, that part isn't ready yet. You can explore the code without owning a speaker.
+**[Simon Installer for Linux](INSTALL.en.md) · first alpha.** Extract the complete ZIP and run `sh install.sh`. No server? Choose the computer. You can use a regular Station as a Bluetooth output with a PC microphone. Using the Lite 2 microphones requires existing SSH access and a free audio input. I haven't tested this release on a physical Station yet.
+
+If you just want to see the conversation flow, try the demo below.
 
 ## Try it in a minute
 
@@ -69,7 +71,7 @@ The Python package is called `steve`, the project's original working name. Say S
 
 ## What's still behind the scenes
 
-I took this code from my development branch. The setup at home has additional changes. This release doesn't include firmware, a complete Station client, server deployment, models, keys, the plant bot or the Windows app. Launching Simon through Alice and running subscription-based ChatGPT Voice without a Mac are also outside this release.
+My setup in the video differs from this version. The public release uses local eSpeak NG speech, a separate audio client and your own API key for conversation. It excludes firmware, private settings, the plant bot, the Windows app and subscription-based ChatGPT Voice.
 
 The sample settings don't load automatically. Live services require your own libraries, models or credentials. Check model names and prices with your provider before making paid requests.
 
