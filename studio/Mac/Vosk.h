@@ -1,0 +1,11 @@
+void vosk_set_log_level(int level);
+void *vosk_model_new(const char *path);
+void vosk_model_free(void *model);
+void *vosk_recognizer_new(void *model, float rate);
+void *vosk_recognizer_new_grm(void *model,float rate,const char *grammar);
+int vosk_recognizer_accept_waveform(void *recognizer,const char *data,int count);
+const char *vosk_recognizer_result(void *recognizer);
+const char *vosk_recognizer_partial_result(void *recognizer);
+const char *vosk_recognizer_final_result(void *recognizer);
+void vosk_recognizer_reset(void *recognizer);
+void vosk_recognizer_free(void *recognizer);

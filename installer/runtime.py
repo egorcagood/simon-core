@@ -1,4 +1,5 @@
 """One live session. Capture, cancellation and audio pacing stay on one thread."""
+from functools import partial
 import fcntl
 import math
 import os
@@ -12,7 +13,7 @@ from contextlib import contextmanager
 
 from steve.config import Settings
 from steve.providers import OpenAIChat
-from . import setup, station, voice
+from . import setup, station, voice, studio_link
 
 
 def provider_for(secret):
@@ -120,10 +121,14 @@ def connect(cfg):
             close_child(process)
 
 
-def generate(turn, provider, zone, active):
+def generate(turn, provider, zone, active, studio_allowed=False):
     if not active():
         return None
-    reply = voice.answer(turn[1],turn[2],provider,zone)
+    reply = studio_link.answer(turn[1],active) if studio_allowed else None
+    if not active():
+        return None
+    if reply is None:
+        reply = voice.answer(turn[1],turn[2],provider,zone)
     if not active():
         return None
     return reply, voice.synth(reply)
@@ -177,7 +182,7 @@ def session(link, recognizer, provider, zone, pool):
                 turn = event
                 def active(ident=turn[0]):
                     return s.busy and s.generation==ident
-                pending = pool.submit(generate,turn,provider,zone,active)
+                pending = pool.submit(partial(generate,studio_allowed=s.studio_allowed),turn,provider,zone,active)
             if pending and pending.done():
                 result = pending.result()
                 pending = None

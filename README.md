@@ -11,6 +11,16 @@
 
 С этого места и началось самое интересное.
 
+## [Simon Studio · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+
+[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+
+«Саймон, пора считать деньги» — открывается Калькулятор. «Саймон, пора деградировать» — YouTube 😄 Реплику после запуска можно вписать самому или оставить случайную. Внутри русское распознавание речи и локальная Qwen. Для обычной работы на компьютере платный ключ не нужен.
+
+[Как запустить на Windows](studio/README.md) · [Linux](studio/Linux/README.md) · [Mac](studio/Mac/README.md) · [Подключить свой сервер](studio/LINK.md)
+
+Начните с микрофона компьютера. Для микрофонов подготовленной Лайт 2 нужна отдельная настройка. Публичную альфу на реальной колонке ещё предстоит проверить.
+
 **[Simon Installer для Linux](INSTALL.md) · первая альфа.** Распакуйте весь ZIP и запустите `sh install.sh`. Если сервера нет, выберите компьютер. Обычную Станцию можно подключить по Bluetooth, тогда слушает микрофон ПК. Для микрофонов самой Лайт 2 нужны уже настроенный SSH и свободный аудиовход. На живой колонке этот выпуск ещё не проверял.
 
 Хотите просто посмотреть, как работает диалог? Для этого оставил демо ниже.

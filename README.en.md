@@ -11,6 +11,16 @@ I wanted a speaker I could actually chat with. It could take a shot at me, I cou
 
 That's where things got interesting.
 
+## [Simon Studio · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+
+[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+
+Say “Саймон, пора считать деньги” for Calculator or “Саймон, пора деградировать” for YouTube. Edit the reply yourself or let Simon choose one. Includes Russian speech recognition and a local Qwen model. No paid API key required for desktop use.
+
+[Windows](studio/README.md) · [Linux](studio/Linux/README.md) · [Mac](studio/Mac/README.md) · [Link your own server](studio/LINK.md#english)
+
+Start with your computer microphone. Using a prepared Lite 2 is optional and requires separate setup. This public alpha still needs hardware testing.
+
 **[Simon Installer for Linux](INSTALL.en.md) · first alpha.** Extract the complete ZIP and run `sh install.sh`. No server? Choose the computer. You can use a regular Station as a Bluetooth output with a PC microphone. Using the Lite 2 microphones requires existing SSH access and a free audio input. I haven't tested this release on a physical Station yet.
 
 If you just want to see the conversation flow, try the demo below.

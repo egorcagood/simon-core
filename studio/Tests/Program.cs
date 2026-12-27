@@ -39,7 +39,7 @@ Store.Save(path,cfg);
 Check(Store.Load(path).Rules[0].Steps[0]==cs,"roundtrip");
 File.Delete(path);Directory.Delete(Path.GetDirectoryName(path)!);
 Check(!JsonSerializer.Serialize(Profile.Fresh()).Contains(Environment.UserName+"\\",StringComparison.OrdinalIgnoreCase),"clean template");
-Console.WriteLine($"OK · {passed} checks");
+
 if(args.Length==2) {
     using var model=new Brain(args[0],args[1]);
     using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(100));
@@ -59,3 +59,27 @@ if(args.Length==2) {
     Console.WriteLine("AI game suggestion OK");
     Console.WriteLine("Local inference, cancellation and second request OK");
 }
+var fresh=Profile.Fresh();
+Rules.Validate(fresh);
+Check(new Dialogue().Route("Саймон открой юту",true,fresh,1).Kind=="run","short command");
+Check(new Dialogue().Route("Саймон открой эту",true,fresh,1).Kind=="ask","similar words");
+var humor=fresh.Rules.First(x=>x.Phrases.Contains("пора деградировать"));
+string prev="";
+for(int i=0;i<20;i++){string line=Replies.Pick(humor);Check(line!=prev,"rotation");prev=line;}
+Check(Replies.Pick(game)=="Запускаю!","custom reply");
+var gate=new LinkCheck();
+var token=new string('a',32);
+Check(gate.Accept("CHECK "+token,0)==token,"challenge");
+Check(gate.Consume("WATCH "+token,1)=="WATCH","matching response");
+Check(gate.Consume("WATCH "+token,2)==null,"one shot");
+gate.Accept("CHECK "+token,1);
+Check(gate.Consume("MATH "+token,1500)==null,"expired");
+gate.Accept("CHECK "+token,1);
+Check(gate.Consume("SHELL "+token,2)==null&&gate.Consume("WATCH "+token,3)==null,"unknown consumes challenge");
+gate.Accept("CHECK "+token,1);
+Check(gate.Consume("MATH "+new string('b',32),2)==null,"wrong id");
+Check(Replies.For(fresh,"MONEY")?.Steps[0].Kind=="calculator","preset");
+Check(Replies.For(fresh,"WATCH")!=null&&Replies.For(fresh,"SHELL")==null,"fixed list");
+foreach(var changed in new[]{humor with{Enabled=false},humor with{Steps=[cs]},humor with{Steps=[..humor.Steps,cs]},humor with{Steps=[new("web","https://example.com/","Link")]}})
+    Check(Replies.For(cfg with{Rules=[changed]},"RELAX")==null,"no custom remote action");
+Console.WriteLine($"OK · {passed} checks");

@@ -44,7 +44,7 @@ public partial class MainWindow:Window
         Nav.SelectedIndex=0;
         Refresh(0);
         Bubble("Саймон","Привет! Я робот в коробке. Спроси, который час, или задай вопрос. Интернет для разговора мне не нужен.");
-        Closed+=(_,_)=>{closing=true;mic?.Cancel();Stop();brain.Dispose();};
+        Closed+=(_,_)=>{closing=true;DisconnectLink();mic?.Cancel();Stop();brain.Dispose();};
     }
     void Navigate(object sender,SelectionChangedEventArgs e){
         if(PageTitle is null||Commands is null||Audio is null)return;
@@ -67,6 +67,7 @@ public partial class MainWindow:Window
         EnabledBox.IsChecked=rule?.Enabled??true;
         Phrases.Text=rule==null?"":string.Join(", ",rule.Phrases);
         Reply.Text=rule?.Reply??"";
+        ShuffleBox.IsChecked=rule?.Shuffle??false;
         draft.Clear();
         if(rule!=null)foreach(var item in rule.Steps)draft.Add(item);
         StepsList.SelectedIndex=draft.Count-1;
@@ -75,7 +76,7 @@ public partial class MainWindow:Window
     void NewRule(object o,RoutedEventArgs e){Library.SelectedIndex=-1;LoadDraft(null);Phrases.Focus();}
     Rule Current()=>new(Phrases.Text.Split([',',';','\n'],StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
         .Select(x=>System.Text.RegularExpressions.Regex.Replace(x,@"^(саймон|сайман|simon)\s+", "",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray(),
-        draft.ToArray(), Reply.Text.Trim(),EnabledBox.IsChecked==true);
+        draft.ToArray(), Reply.Text.Trim(),EnabledBox.IsChecked==true,ShuffleBox.IsChecked==true);
     bool Save(Profile cfg){
         try{Store.Save(Config,cfg);profile=cfg;Status.Text="Сохранено на этом компьютере.";return true;}
         catch(ArgumentException ex){ShowError(ex.Message);}
@@ -262,7 +263,7 @@ public partial class MainWindow:Window
                     Platform.Run(step);
                     await Task.Delay(180,token);
                 }
-                answer=rule.Reply.Length>0?rule.Reply:"Команда передана.";
+                answer=Replies.Pick(rule);
             }else if(intent.Kind=="clock")answer="Сейчас "+DateTime.Now.ToString("HH:mm")+".";
             else{
                 Status.Text="Думаю на этом компьютере… При первом вопросе загружаю модель.";

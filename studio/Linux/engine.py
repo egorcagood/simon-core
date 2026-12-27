@@ -1,5 +1,6 @@
 """Local actions and private, short-lived inference for Simon Studio."""
 import http.client
+import random
 import json
 import os
 from pathlib import Path
@@ -21,10 +22,39 @@ KINDS = ("Сайт", "Steam", "Громкость", "Программа")
 def normalize(text):
     return " ".join(re.sub(r"[,!?;:.]+", " ", text.casefold().replace("ё","е")).split())
 
+CALCS=("/usr/bin/gnome-calculator","/usr/bin/kcalc","/usr/bin/mate-calc","/usr/bin/galculator","/usr/bin/xcalc")
+def calculator():
+    return next((n for n in CALCS if os.access(n,os.X_OK)),CALCS[0])
+
+_last={}
+def spoken(r):
+    if not r.get("shuffle"):return r["reply"] or "Готово."
+    group="yt" if r["target"]=="https://www.youtube.com/" else ("calc" if r["target"] in CALCS else "other")
+    pool={"yt":["Ютуб открыт. Один ролик, да? Я запомнил.","Открываю Ютуб. Моргнёшь — уже утро.","Ютуб открыт. Увидимся через три часа."],
+          "calc":["Калькулятор открыт. Думаю, пальцев бы хватило.","Калькулятор открыт. Считай, пока есть что.","Открыл калькулятор. С тебя проценты."],
+          "other":["Готово, кожаный.","Сделано. С тебя кофе.","Готово. Что бы ты без меня делал?"]}[group]
+    _last[group]=random.choice([x for x in pool if x!=_last.get(group)])
+    return _last[group]
+
+def linked(p,verb):
+    from link import COMMANDS
+    if verb not in COMMANDS:return None
+    for r in p["rules"]:
+        names=list(map(normalize,r["phrase"].split(",")))
+        if COMMANDS[verb] not in names and not (verb=="WATCH" and "ютуб" in names):continue
+        if not r["enabled"]:return None
+        if verb in ("MONEY","MATH"):
+            if r["kind"]!="Программа" or r["target"] not in CALCS:return None
+        elif r["kind"]!="Сайт" or r["target"]!="https://www.youtube.com/":return None
+        return action(r["kind"],r["target"]),spoken(r)
+
 def defaults():
     return dict(persona="Ты Саймон, робот в коробке. Отвечай кратко по-русски, с доброй иронией.",
                 rules=[dict(phrase="ютуб, открой ютуб", kind="Сайт", target="https://www.youtube.com/", reply="Открываю Ютуб.", enabled=True),
-                       dict(phrase="игра", kind="Steam", target="730", reply="Запускаю игру.", enabled=False)])
+                       dict(phrase="игра", kind="Steam", target="730", reply="Запускаю игру.", enabled=False),
+                       dict(phrase="пора деградировать",kind="Сайт",target="https://www.youtube.com/",reply="Открываю Ютуб.",shuffle=True,enabled=True),
+                       dict(phrase="пора считать деньги",kind="Программа",target=calculator(),reply="Калькулятор открыт. Думаю, пальцев бы хватило.",enabled=True),
+                       dict(phrase="открой калькулятор",kind="Программа",target=calculator(),reply="Калькулятор открыт.",enabled=True)])
 
 def action(kind, target):
     if not target or len(target)>1024 or any(ord(x)<32 for x in target):
@@ -46,7 +76,7 @@ def validate(p):
     if not isinstance(p["persona"],str) or not 1<=len(p["persona"].strip())<=800 or len(p["rules"])>100:
         raise ValueError("Проверьте описание характера и число команд.")
     for rule in p["rules"]:
-        if type(rule["enabled"]) is not bool or not isinstance(rule["reply"],str) or len(rule["reply"])>180:
+        if type(rule.get("shuffle",False)) is not bool or type(rule["enabled"]) is not bool or not isinstance(rule["reply"],str) or len(rule["reply"])>180:
             raise ValueError("Ответ должен быть короче 181 символа.")
         action(rule["kind"],rule["target"])
         for phrase in rule["phrase"].split(","):
@@ -57,9 +87,11 @@ def validate(p):
     return p
 
 def plan(p,text):
+    if re.fullmatch(r"(?:открой|включи|запусти|покажи) (?:юту|ютю|ютуб|ютюб|ютьюб|ютуп|ютюп|ю туб|youtube)",text):
+        if not any(text in map(normalize,r["phrase"].split(",")) for r in p["rules"]):return linked(p,"WATCH")
     for rule in p["rules"]:
         if rule["enabled"] and text in map(normalize,rule["phrase"].split(",")):
-            return action(rule["kind"],rule["target"]),rule["reply"] or "Готово."
+            return action(rule["kind"],rule["target"]),spoken(rule)
 
 def read(path):
     if not path.exists():

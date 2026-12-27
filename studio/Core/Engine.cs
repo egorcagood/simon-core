@@ -9,7 +9,7 @@ public sealed record Step(string Kind,string Target,string Label)
         _=>"Программа  ·  "+Label
     };
 }
-public sealed record Rule(string[] Phrases, Step[] Steps, string Reply, bool Enabled)
+public sealed record Rule(string[] Phrases, Step[] Steps, string Reply, bool Enabled,bool Shuffle=false)
 {
     public string Title=>"Саймон, "+Phrases[0];
     public string Subtitle=>(Enabled?"":"Отключено  ·  ")+Steps[0]+(Steps.Length>1?"  +"+(Steps.Length-1):"");
@@ -18,7 +18,10 @@ public sealed record Profile(Rule[] Rules,string Style,string Instructions,strin
 {
     public static Profile Fresh()=>new([
         new(["ютуб","открой ютуб"],[new("web","https://www.youtube.com/","YouTube")],"Открываю Ютуб.",true),
-        new(["игра","запусти контру","включи кс два"],[new("steam","730","Counter-Strike 2")],"Запускаю, киберспортсмен.",false)
+        new(["игра","запусти контру","включи кс два"],[new("steam","730","Counter-Strike 2")],"Запускаю, киберспортсмен.",false),
+        new(["пора деградировать"],[new("web","https://www.youtube.com/","YouTube")],"Ютуб открыт.",true,true),
+        new(["пора считать деньги"],[new("calculator","calc","Калькулятор")],"Готово.",true,true),
+        new(["открой калькулятор"],[new("calculator","calc","Калькулятор")],"Калькулятор открыт.",true)
     ],"С иронией","","");
 }
 public static class Rules
@@ -53,6 +56,7 @@ public static class Rules
         if(target.Length is <1 or >1500 || step.Label.Length>240 || target.Any(char.IsControl))
             throw new ArgumentException("Проверьте действие.");
         switch(step.Kind){
+            case "calculator" when target=="calc":return;
             case "steam" when Regex.IsMatch(target,@"^[1-9][0-9]{0,9}$") && uint.TryParse(target,out _):return;
             case "web" when Uri.TryCreate(target,UriKind.Absolute,out var u) && u.Scheme=="https" &&
                 !string.IsNullOrWhiteSpace(u.Host) && u.UserInfo=="" && !target.Contains('\\'):return;
@@ -108,6 +112,8 @@ public sealed class Dialogue
         if(actions)foreach(var rule in cfg.Rules)
             if(rule.Phrases.Any(x=>Rules.Clean(x)==s))
                 return rule.Enabled?new("run",s,rule):new("ignore");
+        if(actions && Regex.IsMatch(s,@"^(открой|включи|запусти|покажи) (юту|ютю|ютуб|ютюб|ютьюб|ютуп|ютюп|ю туб|youtube)$")
+            && Replies.For(cfg,"WATCH") is Rule youtube)return new("run",s,youtube);
         return new("ask",named?s:input.Trim());
     }
 }

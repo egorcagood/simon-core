@@ -44,5 +44,30 @@ class StudioTests(unittest.TestCase):
         self.assertTrue(c.finish(turn,"время",9))
         self.assertIsNone(c.hear("продолжай",15))
 
+
+
+class AlphaTests(unittest.TestCase):
+    def test_replies(self):
+        p=defaults()
+        validate(p)
+        self.assertEqual(plan(p,'открой юту')[0],plan(p,'ютуб')[0])
+        self.assertIsNone(plan(p,'открой эту'))
+        old=None
+        for _ in range(20):
+            r=plan(p,'пора деградировать')[1]
+            self.assertNotEqual(r,old)
+            old=r
+
+    def test_no_substitution(self):
+        from engine import linked
+        p=defaults()
+        self.assertTrue(linked(p,"MONEY"))
+        self.assertTrue(linked(p,"RELAX"))
+        p["rules"][0]["target"]="https://example.org/"
+        self.assertIsNone(linked(p,"WATCH"))
+        p["rules"][3]["target"]="/usr/bin/false"
+        self.assertIsNone(linked(p,"MONEY"))
+        self.assertIsNone(linked(p,"RUN"))
+
 if __name__=="__main__":
     unittest.main()

@@ -1,8 +1,12 @@
-# Simon Studio · Windows 10/11 x64 · 0.1.0 alpha 1
+# Simon Studio · Windows 10/11 x64 · 0.1.0 alpha 2
 
-[Скачать один EXE / Download Windows installer](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.1/SimonStudio-0.1.0-alpha.1-win-x64.exe)
+[Скачать один EXE / Download Windows installer](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe)
+
+[Linux](Linux/README.md) · [Mac](Mac/README.md) · [Свой сервер / Server link](LINK.md)
 
 ## Русский
+
+В новом профиле попробуйте «Саймон, пора считать деньги» и «Саймон, пора деградировать». Для случайных шуток поставьте галочку под полем ответа. Если оставите её пустой, Саймон скажет вашу фразу. При обновлении ваши команды сохраняются, новые примеры к ним автоматически не добавляются.
 
 Мне хотелось сказать «Саймон, игра» и запустить контру. В этой версии можно самому задать фразу, выбрать игру и придумать, как Саймон на это ответит.
 
@@ -21,6 +25,8 @@
 **Статус альфы.** Сборка и состав EXE проверены на Mac. Модель проверена на Mac с теми же весами. Приёмка интерфейса, драйверов Windows, голоса и реального запуска Steam на ПК ещё нужна. Удаление через «Установленные приложения» позволяет отдельно удалить настройки.
 
 ## English
+
+Fresh profiles include Calculator and YouTube commands. Tick the box below the reply to rotate lines. Existing profiles are kept. The optional server link is off at startup.
 
 The self-contained Windows x64 installer includes the local Qwen 2.5 1.5B model, llama.cpp CPU engine, Russian Vosk recognition and the .NET runtime. No paid key, cloud account or Python is needed. The UI and wake phrases are Russian. If necessary, use the included Microsoft Visual C++ x64 installer. Choose an installed Russian Windows voice. This unsigned alpha has been built and checked on macOS, but still needs Windows hardware testing.
 

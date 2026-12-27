@@ -14,7 +14,7 @@
 <StackPanel DockPanel.Dock="Bottom" Margin="7,0,3,0">
 <TextBlock Text="На этом компьютере" FontWeight="SemiBold"/>
 <TextBlock Text="Qwen 2.5  ·  1.5B&#x0a;Речь  ·  Vosk RU" Style="{StaticResource Hint}"/>
-<TextBlock Text="0.1.0   /   Windows x64" FontSize="11" Foreground="#9DA5B6"/>
+<TextBlock Text="Alpha 2  /  Windows x64" FontSize="11" Foreground="#9DA5B6"/>
 </StackPanel>
 <ListBox x:Name="Nav" SelectionChanged="Navigate" FontSize="15">
 <ListBoxItem Content="Команды"/><ListBoxItem Content="Диалог"/><ListBoxItem Content="Характер"/><ListBoxItem Content="Микрофон и голос"/>
@@ -76,6 +76,7 @@
 </StackPanel></Border>
 <TextBlock Text="Ответ Саймона" Margin="0,14,0,8" FontSize="16" FontWeight="SemiBold"/>
 <TextBox x:Name="Reply" MaxLength="180" TextWrapping="Wrap" AutomationProperties.Name="Ответ Саймона"/>
+<CheckBox x:Name="ShuffleBox" Content="Случайная реплика вместо своей" Margin="0,8,0,4"/>
 <TextBlock Text="«Проверить» запускает действия сразу. Сначала проверьте список." Style="{StaticResource Hint}"/>
 </StackPanel></ScrollViewer>
 </DockPanel></Border></Grid>
@@ -104,6 +105,10 @@
 <TextBlock Text="Голос Windows" FontSize="17" FontWeight="SemiBold"/>
 <TextBlock Style="{StaticResource Hint}" Text="Для русского произношения выберите установленный русский голос Windows. Если его нет, добавьте речевой пакет в параметрах языка."/>
 <ComboBox x:Name="Voices" AutomationProperties.Name="Голос"/>
+<TextBlock Text="Свой сервер" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4"/>
+<TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="Нужен профиль OpenSSH simon-studio. Пока соединение активно, сервер может открывать YouTube и Калькулятор. Инструкция в studio/LINK.md."/>
+<Button x:Name="LinkButton" Content="Подключить свой сервер" Click="ToggleLink" HorizontalAlignment="Left" Margin="0,8,0,4"/>
+<TextBlock x:Name="LinkState" Text="Отключено" TextWrapping="Wrap"/>
 <WrapPanel Margin="0,14,0,20"><Button Click="SaveVoice" Content="Сохранить голос" Style="{StaticResource Primary}"/><Button Click="TestVoice" Content="Послушать"/></WrapPanel>
 <TextBlock Text="Проверка без интернета" FontSize="17" FontWeight="SemiBold"/>
 <TextBlock Style="{StaticResource Hint}" Text="Включите микрофон, скажите «Саймон, который час?». Во время ответа скажите «стоп», затем снова позовите Саймона. Для команды можно также произнести имя, дождаться сигнала и сказать «ютуб»."/>

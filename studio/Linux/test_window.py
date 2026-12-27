@@ -18,7 +18,7 @@ def smoke():
             s.fields[key].set(value)
         s.active.set(True)
         s.save()
-        assert s.idx==2 and profile.is_file()
+        assert s.idx==5 and profile.is_file()
         s.voice.set(False)
         s.hear("саймон")
         s.hear("который час")
@@ -38,7 +38,7 @@ def smoke():
         w=tk.Tk()
         s=Studio(w,profile)
         w.update()
-        assert len(s.p["rules"])==3 and s.off is None
+        assert len(s.p["rules"])==6 and s.off is None
         s.close()
     print("GUI OK: default mute, editor, clock, STOP, reactivation, saved profile, reopen")
 

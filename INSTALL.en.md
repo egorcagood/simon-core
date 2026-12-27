@@ -10,7 +10,7 @@
 | 2. Computer with a prepared Lite 2 | A Linux PC | Lite 2 microphones and speaker over existing SSH. Keep the PC and Simon running |
 | 3. Your own server with a prepared Lite 2 | Your Linux server | Same audio path. The server needs a private route to the Station. The PC can be switched off |
 
-Linux x86-64 or ARM64 with glibc and Python 3.11+. Host checks ran on Debian 13 ARM64. Windows and macOS users can still try the [text demo](demo.py).
+Linux x86-64 or ARM64 with glibc and Python 3.11+. Host checks ran on Debian 13 ARM64. For desktop apps see [Simon Studio](README.en.md).
 
 ## Install
 

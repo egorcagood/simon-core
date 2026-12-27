@@ -3,19 +3,19 @@ Unicode true
 !include "x64.nsh"
 !include "LogicLib.nsh"
 Name "Simon Studio"
-OutFile "SimonStudio-0.1.0-alpha.1-win-x64.exe"
+OutFile "SimonStudio-0.1.0-alpha.2-win-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Simon Studio"
 RequestExecutionLevel user
 SetCompressor zlib
 CRCCheck force
 ManifestDPIAware true
 ShowInstDetails show
-VIProductVersion 0.1.0.0
+VIProductVersion 0.1.0.2
 VIAddVersionKey "ProductName" "Simon Studio"
 VIAddVersionKey "CompanyName" "Simon Studio"
 VIAddVersionKey "LegalCopyright" "Simon Studio contributors"
 VIAddVersionKey "FileDescription" "Simon Studio · Windows x64"
-VIAddVersionKey "FileVersion" "0.1.0-alpha.1"
+VIAddVersionKey "FileVersion" "0.1.0-alpha.2"
 !define MUI_ICON "Simon.ico"
 !define MUI_UNICON "Simon.ico"
 !define MUI_WELCOMEPAGE_TITLE "Simon Studio"
@@ -69,7 +69,7 @@ Section "Simon Studio"
   CreateShortCut "$SMPROGRAMS\Simon Studio.lnk" "$INSTDIR\SimonStudio.exe"
   CreateShortCut "$DESKTOP\Simon Studio.lnk" "$INSTDIR\SimonStudio.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SimonStudio" "DisplayName" "Simon Studio"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SimonStudio" "DisplayVersion" "0.1.0-alpha.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SimonStudio" "DisplayVersion" "0.1.0-alpha.2"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SimonStudio" "DisplayIcon" "$INSTDIR\SimonStudio.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SimonStudio" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Installed"

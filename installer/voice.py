@@ -23,6 +23,7 @@ class Conversation:
     def cancel(self):
         self.generation += 1
         self.busy = False
+        self.studio_allowed = self.studio_armed = False
         self.until = 0
         self.history = []
 
@@ -43,9 +44,12 @@ class Conversation:
             if not named:
                 return None
         if not text:
+            self.studio_armed = True
             self.until = now+5
             return ""
         self.generation += 1
+        self.studio_allowed = named or self.studio_armed
+        self.studio_armed = False
         self.busy = True
         return (self.generation, text, history_messages(self.history, text))
 

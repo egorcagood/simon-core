@@ -1,7 +1,7 @@
 <Project><PropertyGroup>
 <TargetFramework>net9.0</TargetFramework>
 <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
-<Version>0.1.0</Version><Company>Simon Studio</Company>
+<Version>0.1.0-alpha.2</Version><Company>Simon Studio</Company>
 <DebugType>none</DebugType><DebugSymbols>false</DebugSymbols>
 <Deterministic>true</Deterministic><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>

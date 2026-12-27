@@ -12,6 +12,10 @@ internal static class Platform
     }
     public static void Run(Step s){
         Rules.ValidateStep(s);
+        if(s.Kind=="calculator"){
+            using var calc=Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"calc.exe")){UseShellExecute=false});
+            return;
+        }
         if(s.Kind=="volume"){AudioLevel.Set(int.Parse(s.Target)/100f);return;}
         if(s.Kind=="app"&&!File.Exists(s.Target))throw new FileNotFoundException();
         if(s.Kind=="steam"&&!Games().Any(x=>x.Target==s.Target))throw new FileNotFoundException();

@@ -9,7 +9,8 @@ from datetime import datetime
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-from engine import (BASE, PROFILE, KINDS, Model, Conversation, Recognizer, action,
+from link import listen as listen_link
+from engine import (linked, BASE, PROFILE, KINDS, Model, Conversation, Recognizer, action,
                     plan, read, write, normalize, terminate, is_stop_command)
 
 INK, PANEL, TEXT, MINT, HINT = "#12151d","#202633","#f1f4fa","#8cf0ce","#b1bece"
@@ -61,7 +62,7 @@ class Studio:
         self.w,self.path,self.p=w,profile,read(profile)
         self.session,self.model,self.q=Conversation(),Model(),Queue()
         self.off,self.cancel=None,Event()
-        w.title("Simon Studio   ·   Linux   /   α 01")
+        w.title("Simon Studio   ·   Linux   /   α 02")
         w.geometry("890x590")
         w.minsize(720,505)
         w.configure(bg=INK)
@@ -127,11 +128,17 @@ class Studio:
             field.pack(side="left",fill="x",expand=True)
             if key=="target":
                 ttk.Button(row,text="Файл…",command=self.choose).pack(side="right")
+        self.shuffle=tk.BooleanVar()
+        ttk.Checkbutton(form,text="Случайная реплика вместо своей",variable=self.shuffle).pack(anchor="w")
         self.active=tk.BooleanVar()
-        ttk.Checkbutton(form,text="Команда включена",variable=self.active).pack(anchor="w",pady=12)
+        ttk.Checkbutton(form,text="Команда включена",variable=self.active).pack(anchor="w",pady=4)
         ttk.Button(form,text="Сохранить",style="Go.TButton",command=self.save).pack(side="left",anchor="n")
         ttk.Button(form,text="Удалить",command=self.remove).pack(side="right",anchor="n")
         self.reload()
+        self.link_off=self.link_proc=None
+        self.link_button=ttk.Button(settings,text="Подключить свой сервер",command=self.link_toggle)
+        self.link_button.pack(anchor="w")
+        ttk.Label(settings,text="SSH-профиль simon-studio. С сервера доступны только YouTube и Калькулятор.",foreground=HINT).pack(anchor="w",pady=6)
         self.voice=tk.BooleanVar(value=True)
         ttk.Checkbutton(settings,text="Озвучивать ответы  ·  eSpeak NG, русский",variable=self.voice).pack(anchor="w")
         ttk.Label(settings,text="Характер для свободного разговора с Qwen",foreground=HINT).pack(anchor="w",pady=(24,8))
@@ -159,6 +166,7 @@ class Studio:
         rule=self.p["rules"][i] if i is not None else {"kind":"Сайт"}
         for k,v in self.fields.items():
             v.set(rule.get(k,""))
+        self.shuffle.set(rule.get("shuffle",False))
         self.active.set(rule.get("enabled",False))
 
     def choose(self):
@@ -185,6 +193,7 @@ class Studio:
         p=deepcopy(self.p)
         r={k:v.get().strip() for k,v in self.fields.items()}
         r["enabled"]=self.active.get()
+        r["shuffle"]=self.shuffle.get()
         index=self.idx
         if index is None:
             index=len(p["rules"])
@@ -228,7 +237,41 @@ class Studio:
         self.model.stop()
         self.status.set("Жду «Саймон»." if self.off else "Микрофон выключен.")
 
+    def link_toggle(self):
+        if self.link_off:
+            self.link_off.set()
+            self.link_off=None
+            if self.link_proc and self.link_proc.poll() is None:self.link_proc.terminate()
+            self.link_proc=None
+            self.link_button.configure(text="Подключить свой сервер")
+        else:
+            self.link_off=Event()
+            self.link_button.configure(text="Подключение…  ·  Отмена")
+            job(listen_link,self.q,self.link_off)
+
+    def link_event(self,kind,key,value):
+        if key is not self.link_off:
+            if kind=="link-proc" and value.poll() is None:value.terminate()
+            return
+        if kind=="link-proc":self.link_proc=value
+        elif kind=="link-ready":self.link_button.configure(text="Сервер на связи  ·  Отключить")
+        elif kind=="link-end":
+            self.link_toggle()
+            self.status.set("Связь закрыта. Проверьте SSH-профиль simon-studio.")
+        elif kind=="link-action":
+            verb,deadline,ready,result=value
+            try:
+                plan_for_link=linked(self.p,verb)
+                if plan_for_link and monotonic()<deadline and self.link_proc and self.link_proc.poll() is None:
+                    argv,reply=plan_for_link
+                    sp.Popen(argv,stdin=sp.DEVNULL,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+                    result.append(reply)
+                    self.line("Саймон",reply)
+            except (ValueError,OSError):self.status.set("Не удалось запустить приложение.")
+            finally:ready.set()
+
     def close(self):
+        if self.link_off:self.link_toggle()
         self.w.after_cancel(self.timer)
         if self.off:
             self.off.set()
@@ -298,7 +341,9 @@ class Studio:
         try:
             while True:
                 kind,key,value=self.q.get_nowait()
-                if kind in ("heard","mic","mic-error"):
+                if kind.startswith("link-"):
+                    self.link_event(kind,key,value)
+                elif kind in ("heard","mic","mic-error"):
                     if self.off is not key:
                         continue
                     if kind=="heard":
