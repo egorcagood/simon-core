@@ -11,9 +11,13 @@
 
 С этого места и началось самое интересное.
 
-## [Simon Studio · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+## Simon Studio
 
-[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+[Linux · Alpha 3](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.3) · [Windows / macOS · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+
+[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.3/SimonStudio-0.1.0-alpha.3-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+
+**Установка в Linux без терминала.** Закройте Studio и откройте DEB через менеджер пакетов. Старая версия обновится. Галочка «Начать заново» в «Настройке» нужна только для сброса личных настроек с резервной копией. Вопросы принимает микрофон компьютера, ответы можно слушать из Станции по Bluetooth.
 
 «Саймон, пора считать деньги» — открывается Калькулятор. «Саймон, пора деградировать» — YouTube 😄 Реплику после запуска можно вписать самому или оставить случайную. Внутри русское распознавание речи и локальная Qwen. Для обычной работы на компьютере платный ключ не нужен.
 

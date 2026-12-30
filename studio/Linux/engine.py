@@ -73,10 +73,15 @@ def action(kind, target):
 
 def validate(p):
     seen=set()
-    if not isinstance(p["persona"],str) or not 1<=len(p["persona"].strip())<=800 or len(p["rules"])>100:
+    if (not isinstance(p,dict) or not isinstance(p.get("persona"),str)
+            or not 1<=len(p["persona"].strip())<=800 or not isinstance(p.get("rules"),list)
+            or len(p["rules"])>100):
         raise ValueError("Проверьте описание характера и число команд.")
     for rule in p["rules"]:
-        if type(rule.get("shuffle",False)) is not bool or type(rule["enabled"]) is not bool or not isinstance(rule["reply"],str) or len(rule["reply"])>180:
+        if not isinstance(rule,dict) or not all(isinstance(rule.get(k),str)
+                                                 for k in ("phrase","kind","target","reply")):
+            raise ValueError("Проверьте поля команды.")
+        if type(rule.get("shuffle",False)) is not bool or type(rule.get("enabled")) is not bool or len(rule["reply"])>180:
             raise ValueError("Ответ должен быть короче 181 символа.")
         action(rule["kind"],rule["target"])
         for phrase in rule["phrase"].split(","):
@@ -84,6 +89,8 @@ def validate(p):
             if not word or len(word)>100 or word in seen or is_stop_command(word) or word.split()[0] in ("саймон","сайман"):
                 raise ValueError("Введите уникальную фразу без имени и команды остановки.")
             seen.add(word)
+    # Make sure Tk can represent all the saved labels and text.
+    json.dumps(p,ensure_ascii=False).encode("utf-8")
     return p
 
 def plan(p,text):

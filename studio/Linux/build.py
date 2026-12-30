@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-NAME = "SimonStudio-0.1.0-alpha.2-linux-amd64.deb"
+NAME = "SimonStudio-0.1.0-alpha.3-linux-amd64.deb"
 PREFIX = "./opt/simon-studio/"
 PINS = {
     "qwen.gguf":"6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
@@ -27,11 +27,8 @@ def digest(path):
     with path.open("rb") as f:
         return file_digest(f,"sha256").hexdigest()
 
-def payload(folder):
-    for name,expected in PINS.items():
-        if digest(folder/name)!=expected:
-            raise ValueError("Input hash mismatch: "+name)
-    files={name:(HERE/name).read_bytes() for name in ("start.py","engine.py","link.py","README.md")}
+def code_files():
+    files={name:(HERE/name).read_bytes() for name in ("start.py","engine.py","link.py","profiles.py","setup_state.py","guide.py","helpdesk.py","soundio.py","README.md")}
     # Reuse only the two offline classes. Do not ship network providers, installers or configs.
     source=(REPO/"installer/voice.py").read_text(encoding="utf8")
     classes=[ast.get_source_segment(source,n) for n in ast.parse(source).body
@@ -45,6 +42,13 @@ def payload(folder):
         files[name]=(REPO/name).read_bytes()
     for name in ("installer/__init__.py","steve/__init__.py"):
         files[name]=b""
+    return files
+
+def payload(folder):
+    for name,expected in PINS.items():
+        if digest(folder/name)!=expected:
+            raise ValueError("Input hash mismatch: "+name)
+    files=code_files()
     for name in ("vosk-license.txt","qwen-license.txt"):
         files[name]=(folder/name).read_bytes()
     files["qwen.gguf"]=folder/"qwen.gguf"
@@ -98,13 +102,13 @@ def assemble(folder):
         d=Path(tmp)
         size=group(d/"data.tar.gz",files)
         control=f"""Package: simon-studio
-Version: 0.1.0~alpha2
+Version: 0.1.0~alpha3-1
 Section: utils
 Priority: optional
 Architecture: amd64
-Maintainer: Simon Studio <324955127+egorcagood@users.noreply.github.com>
+Maintainer: Simon Studio <studio@users.invalid>
 Installed-Size: {size}
-Recommends: openssh-client, gnome-calculator | kcalc | mate-calc | galculator | x11-apps
+Recommends: blueman | gnome-control-center | bluedevil, pavucontrol | gnome-control-center | plasma-pa, openssh-client, gnome-calculator | kcalc | mate-calc | galculator | x11-apps
 Depends: python3 (>= 3.10), python3-tk, fonts-dejavu-core, alsa-utils, espeak-ng, xdg-utils, pulseaudio-utils, libgomp1, libgcc-s1, libstdc++6 (>= 12), libssl3t64 | libssl3, libc6 (>= 2.34)
 Description: Simon Studio local voice assistant and command editor
  Russian desktop application with offline Qwen inference and Vosk speech recognition.

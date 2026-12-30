@@ -3,83 +3,62 @@ from copy import deepcopy
 from queue import Queue, Empty
 import subprocess as sp
 from threading import Thread, Event
-from select import select
+import profiles
+import setup_state
+import soundio
+from guide import Guide
 from time import monotonic
 from datetime import datetime
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from link import listen as listen_link
-from engine import (linked, BASE, PROFILE, KINDS, Model, Conversation, Recognizer, action,
-                    plan, read, write, normalize, terminate, is_stop_command)
+from engine import (linked, PROFILE, KINDS, Model, Conversation,
+                    plan, read, write, normalize, is_stop_command)
 
 INK, PANEL, TEXT, MINT, HINT = "#12151d","#202633","#f1f4fa","#8cf0ce","#b1bece"
 
 def job(fn,*args):
     Thread(target=fn,args=args,daemon=True).start()
 
-def listen(events,off):
-    capture=None
-    try:
-        with Recognizer(BASE) as rec:
-            if off.is_set():
-                return
-            capture=sp.Popen(["/usr/bin/arecord","-q","-t","raw","-f","S16_LE","-c","1","-r","16000"],
-                             stdout=sp.PIPE,stderr=sp.DEVNULL,bufsize=0)
-            events.put(("mic",off,"Скажите «Саймон» или «Саймон, который час?»"))
-            while not off.is_set():
-                if not select([capture.stdout],[],[],.1)[0]:
-                    continue
-                words=rec.feed(capture.stdout.read(640))
-                if words:
-                    events.put(("heard",off,words))
-    except Exception:
-        events.put(("mic-error",off,"Проверьте устройство записи по умолчанию в настройках звука."))
-    finally:
-        terminate(capture)
-
-def speak(text,cancel):
-    audio=sp.run(["/usr/bin/espeak-ng","-v","ru","-s","155","--stdout","--stdin"],
-                 input=text.encode(),stdout=sp.PIPE,stderr=sp.DEVNULL,check=True,timeout=10)
-    if cancel.is_set():
-        return
-    player=sp.Popen(["/usr/bin/aplay","-q"],stdin=sp.PIPE,stderr=sp.DEVNULL)
-    try:
-        chunk=audio.stdout
-        while not cancel.is_set():
-            try:
-                player.communicate(chunk,timeout=.05)
-                if player.returncode:
-                    raise OSError
-                return
-            except sp.TimeoutExpired:
-                chunk=None
-    finally:
-        terminate(player)
-
 class Studio:
-    def __init__(self,w,profile=PROFILE):
-        self.w,self.path,self.p=w,profile,read(profile)
+    def __init__(self,w,profile=PROFILE,initial=None):
+        self.w,self.path,self.p=w,profile,read(profile) if initial is None else initial
         self.session,self.model,self.q=Conversation(),Model(),Queue()
         self.off,self.cancel=None,Event()
-        w.title("Simon Studio   ·   Linux   /   α 02")
-        w.geometry("890x590")
-        w.minsize(720,505)
+        self.audio_path=profile.with_name("setup-v1.json")
+        self.audio=setup_state.read(self.audio_path)
+        self.issue=""
+        w.title("Simon Studio   ·   Linux   /   α 03")
+        w.geometry(f"924x{min(648,max(530,w.winfo_screenheight()-96))}")
+        w.minsize(720,530)
         w.configure(bg=INK)
         w.option_add("*Font","{DejaVu Sans} 10")
         style=ttk.Style(w)
         style.theme_use("clam")
-        style.configure(".",background=INK,foreground=TEXT,borderwidth=0)
+        style.configure(".",background=INK,foreground=TEXT,borderwidth=0,
+                        bordercolor="#394458",lightcolor=INK,darkcolor=INK,arrowcolor=MINT)
+        style.configure("TNotebook",borderwidth=0,tabmargins=(0,0,0,2))
+        style.map("TCombobox",arrowcolor=[("readonly",MINT)])
         style.configure("TButton",background=PANEL,padding=(13,9))
         style.map("TButton",background=[("active","#384258")])
         style.configure("Go.TButton",background=MINT,foreground=INK)
-        style.map("Go.TButton",background=[("active","#baffea")])
         style.configure("TNotebook.Tab",padding=(16,10),background=INK,foreground=HINT)
-        style.map("TNotebook.Tab",background=[("selected",PANEL)],foreground=[("selected",MINT)])
+        style.map("TNotebook.Tab",padding=[("selected",(16,10))],background=[("selected",PANEL)],foreground=[("selected",MINT)])
         style.configure("TEntry",fieldbackground=PANEL,insertcolor=TEXT,padding=9)
         style.configure("TCheckbutton",indicatorbackground=PANEL)
         style.map("TCheckbutton",background=[("active",PANEL)],indicatorbackground=[("selected",MINT)])
         style.map("TCombobox",fieldbackground=[("readonly",PANEL)],foreground=[("readonly",TEXT)])
+        style.configure("TRadiobutton",indicatorbackground=PANEL,padding=3)
+        style.map("TRadiobutton",background=[("active",PANEL)],indicatorbackground=[("selected",MINT)])
+        style.configure("Horizontal.TProgressbar",background=MINT,troughcolor=PANEL)
+        style.map("Go.TButton",background=[("disabled","#2c3648"),("active","#baffea")],
+                  foreground=[("disabled",HINT)])
+        style.map("TButton",foreground=[("disabled","#8e9ab2")])
+        w.option_add("*TCombobox*Listbox.background",PANEL)
+        w.option_add("*TCombobox*Listbox.foreground",TEXT)
+        w.option_add("*TCombobox*Listbox.selectBackground",MINT)
+        w.option_add("*TCombobox*Listbox.selectForeground",INK)
         top=ttk.Frame(w)
         top.pack(fill="x",padx=22,pady=16)
         ttk.Label(top,text="Simon Studio",font=("DejaVu Sans",19,"bold")).pack(side="left")
@@ -87,12 +66,15 @@ class Studio:
         self.mic.pack(side="right")
         ttk.Button(top,text="Стоп  ·  Esc",command=self.stop).pack(side="right",padx=8)
         self.status=tk.StringVar(value="Микрофон выключен. Попробуйте написать «Который час?»")
-        ttk.Label(w,textvariable=self.status,foreground=MINT).pack(side="bottom",anchor="w",padx=24,pady=14)
-        tabs=ttk.Notebook(w)
+        foot=ttk.Label(w,textvariable=self.status,foreground=MINT,wraplength=665)
+        foot.pack(side="bottom",fill="x",padx=24,pady=10)
+        foot.bind("<Configure>",lambda e:foot.configure(wraplength=max(200,e.width)))
+        tabs=self.tabs=ttk.Notebook(w)
         tabs.pack(expand=True,fill="both",padx=22)
         chat,edit,settings=[ttk.Frame(tabs,padding=12) for _ in range(3)]
         for page,title in zip((chat,edit,settings),("Диалог","Команды","Характер и голос")):
             tabs.add(page,text=title)
+        self.chat=chat
         send=ttk.Frame(chat)
         send.pack(side="bottom",fill="x",pady=(12,0))
         self.entry=ttk.Entry(send)
@@ -115,7 +97,7 @@ class Studio:
         form.pack(side="left",fill="both",expand=True)
         self.fields={}
         for key,title in (("phrase","Фразы через запятую, без «Саймон»"),("kind","Действие"),
-                          ("target","HTTPS-адрес, номер игры Steam, громкость 0–100 или путь"),
+                          ("target","HTTPS, ID игры, громкость ПК 0–100 или путь"),
                           ("reply","Что ответить после запуска")):
             ttk.Label(form,text=title,foreground=HINT).pack(anchor="w",pady=(7,4))
             row=ttk.Frame(form)
@@ -139,18 +121,103 @@ class Studio:
         self.link_button=ttk.Button(settings,text="Подключить свой сервер",command=self.link_toggle)
         self.link_button.pack(anchor="w")
         ttk.Label(settings,text="SSH-профиль simon-studio. С сервера доступны только YouTube и Калькулятор.",foreground=HINT).pack(anchor="w",pady=6)
-        self.voice=tk.BooleanVar(value=True)
-        ttk.Checkbutton(settings,text="Озвучивать ответы  ·  eSpeak NG, русский",variable=self.voice).pack(anchor="w")
-        ttk.Label(settings,text="Характер для свободного разговора с Qwen",foreground=HINT).pack(anchor="w",pady=(24,8))
-        self.bio=tk.Text(settings,bg=PANEL,fg=TEXT,insertbackground=TEXT,wrap="word",height=6,padx=12,pady=12,bd=0)
+        self.voice=tk.BooleanVar(value=self.audio["voice"])
+        ttk.Checkbutton(settings,text="Озвучивать ответы  ·  eSpeak NG, русский",variable=self.voice,command=self.save_voice).pack(anchor="w")
+        ttk.Label(settings,text="Характер для свободного разговора с Qwen",foreground=HINT).pack(anchor="w",pady=(14,6))
+        self.bio=tk.Text(settings,bg=PANEL,fg=TEXT,insertbackground=TEXT,wrap="word",height=5,padx=12,pady=10,bd=0)
         self.bio.insert("1.0",self.p["persona"])
         self.bio.pack(fill="x")
         ttk.Button(settings,text="Сохранить характер",command=self.persona).pack(anchor="w",pady=12)
         ttk.Label(settings,text="Работает на этом компьютере. Микрофон включается вручную.\nКоманду может произнести любой человек рядом. Esc останавливает ответ.",foreground=HINT).pack(anchor="w")
+        self.guide=Guide(tabs,self)
+        tabs.add(self.guide,text="Настройка")
+        self.in_setup=False
+        tabs.bind("<<NotebookTabChanged>>",self.tab_changed)
+        if not self.audio["done"]:
+            tabs.select(self.guide)
         w.bind("<Escape>",lambda e:self.stop())
         w.protocol("WM_DELETE_WINDOW",self.close)
         self.timer=w.after(40,self.poll)
-        self.entry.focus_set()
+        if self.audio["done"]:
+            self.entry.focus_set()
+
+    def tab_changed(self,event):
+        active=self.tabs.select()==str(self.guide)
+        if active==self.in_setup:
+            return
+        self.in_setup=active
+        if active:
+            if self.off:
+                self.toggle()
+            elif self.session.busy or getattr(self,"armed",0):
+                self.stop()
+            self.guide.begin()
+            self.mic.state(["disabled"])
+            self.status.set("Запись только во время проверок. Esc отменяет проверку.")
+            if self.issue:
+                self.guide.issue,self.issue=self.issue,""
+                self.guide.help()
+        else:
+            self.guide.cancel()
+            self.mic.state(["!disabled"])
+            self.status.set("Микрофон выключен. Нажмите «Включить микрофон» или напишите вопрос.")
+            if self.tabs.select()==str(self.chat):
+                self.entry.focus_set()
+
+    def replace_settings(self,restore=False):
+        title="Вернуть настройки" if restore else "Начать заново"
+        question=("Вернуть команды, характер и звук из последней копии перед сбросом? "
+                  "Текущие настройки сохраню отдельно." if restore else
+                  "Сбросить команды, характер и настройки звука? Сначала сохраню копию на этом компьютере. "
+                  "Вернуть её можно в «Настройке».")
+        if not messagebox.askyesno(title,question+" Несохранённые правки в редакторе пропадут.",
+                                   default="no",parent=self.w):
+            return False
+        self.stop()
+        if self.link_off:
+            self.link_toggle()
+        try:
+            if restore:
+                profiles.restore(self.path)
+            else:
+                profiles.reset(self.path)
+            self.p=read(self.path)
+            self.audio=setup_state.read(self.audio_path)
+        except (OSError,ValueError,RecursionError):
+            messagebox.showerror(title, "Не удалось выполнить операцию. Проверьте копию в папке backups, права на запись и место на диске.",parent=self.w)
+            return False
+        self.voice.set(self.audio["voice"])
+        self.bio.delete("1.0","end")
+        self.bio.insert("1.0",self.p["persona"])
+        self.reload()
+        self.issue=""
+        self.status.set("Настройки восстановлены. Микрофон выключен." if restore else
+                        "Копия сохранена. Старые настройки сброшены.")
+        return True
+
+    def store_audio(self,data):
+        try:
+            setup_state.save(self.audio_path,data)
+        except (ValueError,OSError):
+            messagebox.showerror("Настройка","Не удалось сохранить выбор. Проверьте место на диске и права на папку настроек.")
+            self.voice.set(self.audio["voice"])
+            return False
+        self.audio=data
+        self.voice.set(data["voice"])
+        return True
+
+    def save_voice(self):
+        self.store_audio(dict(self.audio,voice=self.voice.get()))
+
+    def finish_setup(self,data,typed=False):
+        if self.store_audio(data):
+            self.tabs.select(self.chat)
+            if typed:
+                self.line("Саймон","Пиши сюда. Отвечу голосом через выбранный динамик.")
+            elif data["voice"]:
+                self.line("Саймон","Я готов. Включи микрофон и спроси «Саймон, который час?»")
+            else:
+                self.line("Саймон","Ответы голосом выключены. Напиши «Который час?» или вернись в «Настройку».")
 
     def reload(self):
         self.lst.delete(0,"end")
@@ -219,19 +286,24 @@ class Studio:
         self.log.configure(state="disabled")
 
     def toggle(self):
+        if self.in_setup and not self.off:
+            return
         if self.off:
             self.off.set()
             self.off=None
             self.mic.configure(text="Включить микрофон")
             self.stop()
         else:
-            self.off=Event()
+            self.off=soundio.MicSession()
             self.status.set("Загружаю распознавание речи…")
             self.mic.configure(text="Выключить микрофон")
-            job(listen,self.q,self.off)
+            job(soundio.listen,self.q,self.off,self.audio["source"])
 
     def stop(self):
+        if self.off:
+            self.off.invalidate()
         self.armed=0
+        self.guide.cancel()
         self.cancel.set()
         self.session.cancel()
         self.model.stop()
@@ -257,7 +329,8 @@ class Studio:
         elif kind=="link-ready":self.link_button.configure(text="Сервер на связи  ·  Отключить")
         elif kind=="link-end":
             self.link_toggle()
-            self.status.set("Связь закрыта. Проверьте SSH-профиль simon-studio.")
+            self.issue="link"
+            self.status.set("Связь закрыта. Проверьте SSH-профиль simon-studio. См. «Настройка».")
         elif kind=="link-action":
             verb,deadline,ready,result=value
             try:
@@ -309,9 +382,10 @@ class Studio:
         self.cancel=Event()
         self.status.set("Готовлю ответ…")
         selected=plan(self.p,turn[1]) if armed else None
-        job(self.respond,turn,selected,self.p["persona"],self.voice.get(),self.cancel)
+        job(self.respond,turn,selected,self.p["persona"],self.voice.get(),self.cancel,self.audio["sink"])
 
-    def respond(self,turn,selected,persona,voice,cancel):
+    def respond(self,turn,selected,persona,voice,cancel,sink):
+        issue=""
         try:
             if cancel.is_set():
                 return
@@ -325,37 +399,48 @@ class Studio:
                 messages=list(turn[2])+[dict(role="user",content=turn[1])]
                 reply=self.model.reply(persona,messages,cancel) or "Попробуйте спросить ещё раз."
         except Exception:
+            issue="action" if selected else "qwen"
             reply="Не удалось запустить действие. Проверьте путь." if selected else "Не удалось получить ответ Qwen. Проверьте доступную память и совместимость процессора."
         if cancel.is_set():
             return
         self.q.put(("reply",turn,reply))
         try:
             if voice:
-                speak(reply,cancel)
-            status="Готово"
-        except Exception:
-            status="Нет звука. Проверьте устройство вывода."
-        self.q.put(("done",turn,(reply,status)))
+                soundio.speak(reply,cancel,sink)
+            status="Готово" if not issue else "Проверьте «Настройку»."
+        except Exception as exc:
+            issue=exc.code if isinstance(exc,soundio.AudioError) else "output"
+            status=soundio.ERRORS[issue]+" См. «Настройка»."
+        self.q.put(("done",turn,(reply,status,issue)))
 
     def poll(self):
         try:
             while True:
                 kind,key,value=self.q.get_nowait()
-                if kind.startswith("link-"):
+                if kind=="guide":
+                    self.guide.event(key,value)
+                elif kind.startswith("link-"):
                     self.link_event(kind,key,value)
                 elif kind in ("heard","mic","mic-error"):
                     if self.off is not key:
                         continue
                     if kind=="heard":
-                        self.hear(value)
+                        epoch,words=value
+                        if epoch==key.epoch:
+                            self.hear(words)
                     else:
                         if kind=="mic-error":
                             self.toggle()
+                            self.issue=soundio.code_for(value) or "mic"
+                            value+=" См. «Настройка»."
+                        else:
+                            self.issue=""
                         self.status.set(value)
                 elif key[0]==self.session.generation:
                     if kind=="reply":
                         self.line("Саймон",value)
                     elif self.session.finish(key,value[0],monotonic()):
+                        self.issue=value[2]
                         self.status.set(value[1]+("  ·  Микрофон включён" if self.off else "  ·  Микрофон выключен"))
         except Empty:
             pass
@@ -364,12 +449,29 @@ class Studio:
             self.status.set("Жду «Саймон»." if self.off else "Микрофон выключен.")
         self.timer=self.w.after(40,self.poll)
 
+def open_studio(root,profile=PROFILE):
+    try:
+        initial=read(profile)
+    except (ValueError,RecursionError):
+        if not messagebox.askyesno("Повреждён профиль Studio",
+                "Не удалось прочитать прежние команды. Сохранить их копию и начать заново? "
+                "При отказе программа закроется без изменений.",default="no",parent=root):
+            return None
+        try:
+            profiles.reset(profile)
+            initial=read(profile)
+        except (OSError,ValueError,RecursionError):
+            messagebox.showerror("Simon Studio","Не удалось подготовить профиль. Проверьте место на диске и права на папку настроек.",parent=root)
+            return None
+    except OSError:
+        messagebox.showerror("Simon Studio","Профиль недоступен. Проверьте права на папку настроек.",parent=root)
+        return None
+    return Studio(root,profile,initial)
+
+
 if __name__=="__main__":
     root=tk.Tk()
-    try:
-        Studio(root)
-    except (OSError,ValueError,TypeError,AttributeError,KeyError):
-        messagebox.showerror("Simon Studio","Ошибка профиля. Сохраните копию и переименуйте файл "+str(PROFILE))
+    if open_studio(root) is None:
         root.destroy()
     else:
         root.mainloop()

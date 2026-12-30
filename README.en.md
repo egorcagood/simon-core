@@ -11,9 +11,13 @@ I wanted a speaker I could actually chat with. It could take a shot at me, I cou
 
 That's where things got interesting.
 
-## [Simon Studio · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+## Simon Studio
 
-[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+[Linux · Alpha 3](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.3) · [Windows / macOS · Alpha 2](https://github.com/egorcagood/simon-core/releases/tag/studio-v0.1.0-alpha.2)
+
+[Windows x64 · EXE](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-win-x64.exe) · [Linux x64 · DEB](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.3/SimonStudio-0.1.0-alpha.3-linux-amd64.deb) · [Mac Apple Silicon · ZIP](https://github.com/egorcagood/simon-core/releases/download/studio-v0.1.0-alpha.2/SimonStudio-0.1.0-alpha.2-mac-arm64.zip)
+
+**Linux setup without a terminal.** Close Studio and open the DEB in your package manager. Older packages are upgraded in place. The optional «Начать заново» checkbox in «Настройка» backs up and resets personal settings. Studio uses the computer microphone and supports a Station as a Bluetooth speaker.
 
 Say “Саймон, пора считать деньги” for Calculator or “Саймон, пора деградировать” for YouTube. Edit the reply yourself or let Simon choose one. Includes Russian speech recognition and a local Qwen model. No paid API key required for desktop use.
 
